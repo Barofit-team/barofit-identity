@@ -13,7 +13,14 @@ permissions:
   id-token: write
 
 jobs:
+  quality-gate:
+    uses: Barofit-team/barofit-common/.github/workflows/reusable-ci.yml@0e7ea3e99ec8fa7da37255446bd85b66ce843855
+    permissions:
+      contents: read
+      packages: read
+
   build-and-publish:
+    needs: quality-gate
     uses: Barofit-team/barofit-common/.github/workflows/reusable-cd.yml@e78e24d88876bc1f833b26dc2aa096a6bf5afd67
     with:
       service: identity
