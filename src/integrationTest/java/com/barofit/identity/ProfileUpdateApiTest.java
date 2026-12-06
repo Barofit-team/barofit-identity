@@ -58,6 +58,42 @@ class ProfileUpdateApiTest {
   }
 
   @Test
+  void weeklyGoalAcceptsThreeThroughSixAndRejectsTwo() throws Exception {
+    UUID userId = onboardedUser(ONBOARDING_REQUEST);
+    updateProfile(userId, "{\"weeklyWorkoutDays\":2}").andExpect(status().isBadRequest());
+    for (int goal = 3; goal <= 6; goal++)
+      updateProfile(userId, "{\"weeklyWorkoutDays\":" + goal + "}")
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.profile.weeklyWorkoutDays").value(goal));
+    mockMvc
+        .perform(get("/api/v1/users/me").header("Authorization", bearer(userId)))
+        .andExpect(jsonPath("$.createdAt").isString());
+  }
+
+  @Test
+  @org.springframework.transaction.annotation.Transactional
+  void migrationConvertsExistingTwoDayAccountsAndEnforcesNewMinimum() throws Exception {
+    UUID userId = onboardedUser(ONBOARDING_REQUEST);
+    jdbcTemplate.execute(
+        "ALTER TABLE identity.user_profiles DROP CONSTRAINT ck_user_profiles_weekly_days");
+    jdbcTemplate.execute(
+        "ALTER TABLE identity.user_profiles ADD CONSTRAINT ck_user_profiles_weekly_days CHECK(weekly_workout_days BETWEEN 2 AND 6)");
+    jdbcTemplate.update(
+        "UPDATE identity.user_profiles SET weekly_workout_days=2 WHERE user_id=?", userId);
+    String migration =
+        new org.springframework.core.io.ClassPathResource(
+                "db/migration/identity/V8__weekly_goal_minimum_three.sql")
+            .getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+    jdbcTemplate.execute(migration);
+    assertThat(
+            jdbcTemplate.queryForObject(
+                "SELECT weekly_workout_days FROM identity.user_profiles WHERE user_id=?",
+                Integer.class,
+                userId))
+        .isEqualTo(3);
+  }
+
+  @Test
   void 보낸_항목만_바뀌고_나머지는_유지된다() throws Exception {
     UUID userId = onboardedUser(ONBOARDING_REQUEST);
 

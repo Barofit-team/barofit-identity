@@ -40,7 +40,7 @@ final class UserDtos {
           BigDecimal weightKg,
       @NotNull ExerciseGoal goal,
       @NotNull ExperienceLevel experienceLevel,
-      @NotNull @Min(2) @Max(6) Integer weeklyWorkoutDays,
+      @NotNull @Min(3) @Max(6) Integer weeklyWorkoutDays,
       @NotNull Set<@NotNull DiscomfortArea> discomfortAreas,
       @NotNull CoachingStyle coachingStyle,
       LocalDate birthDate) {
@@ -76,7 +76,7 @@ final class UserDtos {
       @DecimalMin("20") @DecimalMax("300") @Digits(integer = 3, fraction = 0) BigDecimal weightKg,
       ExerciseGoal goal,
       ExperienceLevel experienceLevel,
-      @Min(2) @Max(6) Integer weeklyWorkoutDays,
+      @Min(3) @Max(6) Integer weeklyWorkoutDays,
       Set<@NotNull DiscomfortArea> discomfortAreas,
       CoachingStyle coachingStyle,
       LocalDate birthDate) {
@@ -117,7 +117,8 @@ final class UserDtos {
       String profileImageUrl,
       UserRole role,
       boolean isOnboarded,
-      ProfileResponse profile) {
+      ProfileResponse profile,
+      java.time.Instant createdAt) {
 
     static MeResponse from(MyAccount account) {
       User user = account.user();
@@ -132,7 +133,8 @@ final class UserDtos {
           user.getProfileImageUrl(),
           user.getRole(),
           user.isOnboarded(),
-          profile);
+          profile,
+          user.getCreatedAt());
     }
   }
 
